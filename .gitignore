@@ -57,6 +57,10 @@ wheels/
 *.swp
 *.swo
 
+# Local test resumes
+*Resume*
+Ayush_Kumar_Resume.txt
+
 # OS
 .DS_Store
 Thumbs.db
