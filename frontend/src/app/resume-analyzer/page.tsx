@@ -21,8 +21,42 @@ export default function ResumeAnalyzerPage() {
   const [appliedSuggestions, setAppliedSuggestions] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
-    runAnalysis();
+    initResumeData();
   }, []);
+
+  const initResumeData = async () => {
+    try {
+      const res = await api.getLatestResume();
+      if (res && res.parsed_data) {
+        const p = res.parsed_data;
+        const skills = (p.technical_skills || []).join(", ");
+        const exp = p.experience_years || 2;
+        const edu = p.education?.[0]?.degree || "Degree in Computer Science";
+        const realText = `Experience: ${exp} years.\nTechnical Skills: ${skills}\nEducation: ${edu}\n${p.work_experience?.[0]?.highlights?.join("\n") || ""}`;
+        setResumeText(realText);
+        runAnalysisWithText(realText, jobDescription);
+        return;
+      }
+    } catch (e) {
+      // Fallback
+    }
+    runAnalysis();
+  };
+
+  const runAnalysisWithText = async (customResume: string, customJob: string) => {
+    setLoading(true);
+    try {
+      const res = await api.analyzeResumeCompatibility({
+        resume_text: customResume,
+        job_description: customJob,
+      });
+      setAnalysis(res);
+    } catch (e) {
+      console.warn("Failed analysis, using fallback");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const runAnalysis = async () => {
     setLoading(true);

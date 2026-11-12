@@ -49,14 +49,8 @@ export default function OnboardingWizard() {
   const [githubLoading, setGithubLoading] = useState(false);
   const [githubError, setGithubError] = useState("");
 
-  // Step 5: Skills
-  const [skillsList, setSkillsList] = useState<Array<{ name: string; level: string; source: string }>>([
-    { name: "React", level: "Advanced", source: "Manual" },
-    { name: "JavaScript", level: "Advanced", source: "Manual" },
-    { name: "Node.js", level: "Intermediate", source: "Manual" },
-    { name: "Python", level: "Intermediate", source: "Manual" },
-    { name: "SQL", level: "Advanced", source: "Manual" }
-  ]);
+  // Step 5: Skills (Initialized empty for genuine candidate input)
+  const [skillsList, setSkillsList] = useState<Array<{ name: string; level: string; source: string }>>([]);
   const [newSkillName, setNewSkillName] = useState("");
 
   // Load existing profile from backend on mount
@@ -138,12 +132,8 @@ export default function OnboardingWizard() {
               level: "Advanced",
               source: "Resume"
             }));
-            // Merge with existing skills avoiding duplicates
-            setSkillsList(prev => {
-              const existingNames = new Set(prev.map(p => p.name.toLowerCase()));
-              const filtered = parsedSkills.filter((p: any) => !existingNames.has(p.name.toLowerCase()));
-              return [...prev, ...filtered];
-            });
+            // Populate skills list directly with candidate's genuine extracted skills
+            setSkillsList(parsedSkills);
           }
         }
       } catch (err) {
@@ -216,6 +206,9 @@ export default function OnboardingWizard() {
   const handleFinishOnboarding = async () => {
     setSaving(true);
     try {
+      const parsedExp = resumeParsed?.experience_years ? parseFloat(resumeParsed.experience_years) : undefined;
+      const parsedEdu = resumeParsed?.education?.[0]?.degree || undefined;
+
       await api.updateJobSeekerProfile({
         full_name: fullName.trim() || undefined,
         phone: phone.trim() || undefined,
@@ -229,6 +222,8 @@ export default function OnboardingWizard() {
         work_type: workType,
         employment_type: employmentType,
         experience_level: experienceLevel,
+        experience_years: parsedExp,
+        education_degree: parsedEdu,
         expected_salary: salaryExpectation,
         preferred_industries: industries,
         skills: skillsList

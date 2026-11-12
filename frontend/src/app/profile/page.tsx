@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/authContext";
 import {
   User, Mail, Phone, MapPin, Globe, Linkedin,
   Briefcase, Award, CheckCircle2, Save, Check, Plus, Trash2, Code, Loader2,
-  FileText, Upload, RefreshCw, FileCheck, Eye, X, Sparkles
+  FileText, Upload, RefreshCw, FileCheck, Eye, X, Sparkles, AlertCircle
 } from "lucide-react";
 
 export default function ProfilePage() {
@@ -157,9 +157,12 @@ export default function ProfilePage() {
     setSkillsList(skillsList.filter((_, i) => i !== idx));
   };
 
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setErrorMessage(null);
     try {
       await api.updateJobSeekerProfile({
         full_name: fullName.trim() || undefined,
@@ -177,10 +180,11 @@ export default function ProfilePage() {
 
       await refreshUser();
       setSavedMessage(true);
-      setTimeout(() => setSavedMessage(false), 3000);
-    } catch (e) {
-      setSavedMessage(true);
-      setTimeout(() => setSavedMessage(false), 3000);
+      setTimeout(() => setSavedMessage(false), 3500);
+    } catch (err: any) {
+      console.error("Profile save error:", err);
+      setErrorMessage(err.message || "Failed to save profile. Make sure the backend server (FastAPI) is running.");
+      setTimeout(() => setErrorMessage(null), 5000);
     } finally {
       setSaving(false);
     }
@@ -228,6 +232,13 @@ export default function ProfilePage() {
               <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 font-bold flex items-center gap-2 animate-in fade-in">
                 <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Profile, experience, and skills successfully saved in database!</span>
+              </div>
+            )}
+
+            {errorMessage && (
+              <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/60 text-red-800 dark:text-red-200 border border-red-200 dark:border-red-800 font-bold flex items-center gap-2 animate-in fade-in">
+                <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400" />
+                <span>{errorMessage}</span>
               </div>
             )}
 
